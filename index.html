@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="GC녹십자 그라운드룰 세팅을 위한 실제 협업 사례 읽기">
+  <meta name="theme-color" content="#002B49">
+  <title>그라운드룰 세팅을 위한 사례 읽기</title>
+  <style>
+    :root { color-scheme: light; --gc-blue:#002B49; --gc-green:#007A33; --gc-bright:#97D700; --gc-red:#E4002B; --gc-yellow:#FFC845; --ink:#26323c; --muted:#64727e; --line:#dbe2e7; --paper:#fff; --canvas:#eef3f4; --soft-blue:#eff5f8; --soft-green:#edf7f1; }
+    * { box-sizing:border-box; }
+    html { scroll-behavior:smooth; background:var(--canvas); }
+    body { margin:0; color:var(--ink); background:radial-gradient(circle at 8% 0%,rgba(0,122,51,.09),transparent 30rem),var(--canvas); font-family:"Pretendard","Noto Sans KR","Apple SD Gothic Neo",sans-serif; word-break:keep-all; }
+    .progress { position:fixed; inset:0 auto auto 0; z-index:40; width:0; height:4px; background:linear-gradient(90deg,var(--gc-red),var(--gc-yellow),var(--gc-bright),var(--gc-green)); }
+    .topbar { position:sticky; top:0; z-index:30; display:flex; min-height:68px; align-items:center; justify-content:space-between; gap:1.5rem; padding:.75rem max(1rem,calc((100vw - 1080px)/2)); border-bottom:1px solid rgba(0,43,73,.12); background:rgba(255,255,255,.95); backdrop-filter:blur(14px); }
+    .logo { display:block; width:142px; height:auto; }
+    .internal { color:var(--gc-blue); font-size:.82rem; font-weight:800; letter-spacing:.08em; }
+    .hero { width:min(100% - 2rem,1080px); margin:0 auto; padding:clamp(3.8rem,10vw,8rem) 0 clamp(3rem,7vw,5.5rem); }
+    .eyebrow { margin:0 0 1.1rem; color:var(--gc-green); font-size:.92rem; font-weight:850; letter-spacing:.16em; text-transform:uppercase; }
+    h1 { max-width:16ch; margin:0; color:var(--gc-blue); font-size:clamp(2.45rem,6.5vw,5.1rem); line-height:1.08; letter-spacing:-.055em; }
+    .lead { max-width:760px; margin:1.8rem 0 0; color:#4f5f6c; font-size:clamp(1.08rem,2vw,1.24rem); line-height:1.82; }
+    .reading-note { width:min(100% - 2rem,1080px); margin:0 auto 2rem; padding:clamp(1.4rem,3vw,2rem); border-left:5px solid var(--gc-green); background:var(--paper); box-shadow:0 10px 28px rgba(0,43,73,.05); }
+    .reading-note strong { display:block; margin-bottom:.55rem; color:var(--gc-blue); font-size:1.05rem; }
+    .reading-note p { margin:0; color:var(--muted); font-size:1rem; line-height:1.75; }
+    .lenses { display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:.7rem; width:min(100% - 2rem,1080px); margin:0 auto 3.5rem; }
+    .lens { min-height:170px; padding:1.15rem; border-top:4px solid var(--gc-green); background:var(--paper); box-shadow:0 8px 24px rgba(0,43,73,.05); }
+    .lens:nth-child(2){border-top-color:#0072CE}.lens:nth-child(3){border-top-color:var(--gc-bright)}.lens:nth-child(4){border-top-color:var(--gc-yellow)}.lens:nth-child(5){border-top-color:var(--gc-red)}
+    .lens strong { display:block; margin-bottom:.55rem; color:var(--gc-blue); font-size:.98rem; line-height:1.45; }
+    .lens p { margin:0; color:var(--muted); font-size:.9rem; line-height:1.6; }
+    main { width:min(100% - 2rem,1080px); margin:0 auto 5rem; }
+    .case { margin-bottom:1.25rem; overflow:hidden; border:1px solid rgba(0,43,73,.12); border-radius:12px; background:var(--paper); box-shadow:0 14px 38px rgba(0,43,73,.06); }
+    .case-head { padding:clamp(1.5rem,4vw,2.4rem); border-bottom:1px solid var(--line); background:linear-gradient(135deg,var(--soft-blue),#fff 70%); }
+    .case-kicker { margin:0 0 .55rem; color:var(--gc-green); font-size:.84rem; font-weight:850; letter-spacing:.1em; }
+    h2 { margin:0; color:var(--gc-blue); font-size:clamp(1.4rem,3vw,2rem); line-height:1.35; letter-spacing:-.025em; }
+    .case-body { padding:clamp(1.4rem,4vw,2.35rem); }
+    .fact { display:grid; grid-template-columns:112px 1fr; gap:1.15rem; padding:.3rem 0 1.4rem; }
+    .fact + .fact { padding-top:1.4rem; border-top:1px dashed var(--line); }
+    .fact-label { color:var(--gc-green); font-size:.92rem; font-weight:850; }
+    .fact p { margin:0; font-size:1.02rem; line-height:1.82; }
+    .views { display:grid; grid-template-columns:1fr; gap:.65rem; margin-top:1rem; }
+    .view { padding:1rem 1.05rem; border-radius:8px; background:var(--soft-blue); font-size:.96rem; line-height:1.65; }
+    .view strong { display:block; margin-bottom:.35rem; color:var(--gc-blue); }
+    .keywords { margin-top:.45rem; padding:1rem 1.1rem; border-radius:9px; background:var(--soft-green); }
+    .tags { display:flex; flex-wrap:wrap; gap:.4rem; }
+    .tag { padding:.3rem .55rem; border:1px solid rgba(0,122,51,.18); border-radius:999px; color:var(--gc-green); background:rgba(255,255,255,.75); font-size:.79rem; font-weight:800; }
+    .closing { margin-top:2.3rem; padding:clamp(2rem,5vw,3.5rem); color:#fff; background:var(--gc-blue); text-align:center; }
+    .closing h2 { color:#fff; }
+    .closing p { max-width:720px; margin:1rem auto 0; color:rgba(255,255,255,.78); font-size:1.02rem; line-height:1.75; }
+    footer { padding:2.2rem 1rem 2.8rem; color:var(--muted); font-size:.85rem; text-align:center; }
+    @media(max-width:920px){.lenses{grid-template-columns:1fr 1fr}.lens{min-height:0}}
+    @media(max-width:640px){.topbar{min-height:60px}.logo{width:120px}.internal{font-size:.72rem}.hero,.reading-note,.lenses,main{width:min(100% - 1rem,1080px)}.lenses{grid-template-columns:1fr}.fact{grid-template-columns:1fr;gap:.45rem}.case{border-radius:8px}}
+    @media print{.progress,.topbar{position:static}body{background:#fff}.hero,.reading-note,.lenses,main{width:100%}.case{break-inside:avoid;box-shadow:none}}
+  </style>
+</head>
+<body>
+  <div class="progress" aria-hidden="true"></div>
+<header class="topbar"><img class="logo" src="gc-biopharma-ko.svg" alt="GC 녹십자"><div class="internal">INTERNAL LEARNING MATERIAL</div></header>
+
+  <section class="hero">
+    <p class="eyebrow">Pre-reading Material</p>
+    <h1>그라운드룰 세팅을 위한 사례 읽기</h1>
+    <p class="lead">실제 협업 사례를 읽고, 우리 팀의 일하는 방식에 어떤 약속이 필요한지 생각해봅니다.</p>
+  </section>
+
+  <section class="reading-note"><strong>읽을 때 기억할 점</strong><p>누가 옳고 그른지를 판단하기보다, 각자의 행동과 대화가 과제 전체에 어떤 영향을 주었는지 살펴보세요. 하나의 사례에도 개인, 관계, 업무 구조 등 여러 원인이 함께 작용할 수 있습니다.</p></section>
+
+  <section class="lenses" aria-label="사례를 보는 다섯 가지 관점">
+    <div class="lens"><strong>합목적성 커뮤니케이션</strong><p>과제 논의 시 경청하고 공동의 목적을 위한 더 나은 방법을 함께 모색했는가?</p></div>
+    <div class="lens"><strong>솔직·명료한 소통</strong><p>피드백을 돌려 말하지 않고, 이견을 당사자 앞에서 분명하게 이야기했는가?</p></div>
+    <div class="lens"><strong>자기주도성</strong><p>주어진 일을 수동적으로 처리하지 않고 필요한 문제를 스스로 고민하고 주도했는가?</p></div>
+    <div class="lens"><strong>자기 객관화</strong><p>자신의 일과 성과의 가치를 외부 기준과 객관적인 근거로 판단했는가?</p></div>
+    <div class="lens"><strong>전체 시각</strong><p>개인과 소속 팀을 넘어 회사 전체의 결과와 성과까지 바라보았는가?</p></div>
+  </section>
+
+  <main>
+    <article class="case"><header class="case-head"><p class="case-kicker">CASE 01</p><h2>과제 소통</h2></header><div class="case-body">
+      <div class="fact"><div class="fact-label">상황 배경</div><p>팀장이 공동연구·정부과제 참여에 관해 외부와 먼저 소통한 뒤, 실무 담당자에게 참여 내용이 전달되어 과제가 시작되었다.</p></div>
+      <div class="fact"><div class="fact-label">발생한 상황</div><p>과제 전략의 충돌, 산출물, 리소스 등 확인이 필요한 문제가 생겼을 때 담당자는 “외부 소통은 팀장님의 역할이라 자세히 모른다”는 입장을 보였다. 문제를 직접 파악하거나 필요한 정보를 관리하기보다 다시 팀장에게 문의해야 한다고 대응했다.</p></div>
+      <div class="keywords"><div class="tags"><span class="tag">자기주도성</span><span class="tag">전체 시각</span></div></div>
+    </div></article>
+
+    <article class="case"><header class="case-head"><p class="case-kicker">CASE 02</p><h2>장기 로드맵</h2></header><div class="case-body">
+      <div class="fact"><div class="fact-label">상황 배경</div><p>연구 과제에서 현재 단계의 실험과 단기 일정은 관리되고 있었지만, 주요 마일스톤 이후의 장기 전략과 실행 계획이 구체적으로 수립되지 않는 일이 반복되었다.</p></div>
+      <div class="fact"><div class="fact-label">발생한 상황</div><p>검증 시점이 가까워지면 후속 전략과 다음 단계의 의사결정이 필요했지만, 실무 담당자들은 현재 맡은 초기 연구와 단기 계획에 집중했다. 과제의 전체 생애주기를 고려한 로드맵 논의는 충분히 선행되지 않았다.</p></div>
+      <div class="keywords"><div class="tags"><span class="tag">자기주도성</span><span class="tag">전체 시각</span></div></div>
+    </div></article>
+
+    <article class="case"><header class="case-head"><p class="case-kicker">CASE 03</p><h2>실험 방식 조율</h2></header><div class="case-body">
+      <div class="fact"><div class="fact-label">상황 배경</div><p>화학과 생물학이라는 서로 다른 전문 영역이 협업하는 과제에서, 향후 방향을 결정할 주요 실험 방식을 선택해야 했다.</p></div>
+      <div class="fact"><div class="fact-label">발생한 상황</div><p>화학 담당은 X assay가 적절하다고 보았고, 생물학 담당은 Y assay 방식으로 진행하려 했다. 각자는 자신의 전문적 판단을 중심으로 업무를 추진했지만, 질환 기전과 화학 구조, 실험 시점과 목적을 함께 연결한 공동의 판단 기준은 충분히 만들어지지 않았다.</p></div>
+      <div class="keywords"><div class="tags"><span class="tag">합목적성 커뮤니케이션</span><span class="tag">솔직·명료한 소통</span><span class="tag">전체 시각</span></div></div>
+    </div></article>
+
+    <article class="case"><header class="case-head"><p class="case-kicker">CASE 04</p><h2>필수 임상 재개</h2></header><div class="case-body">
+      <div class="fact"><div class="fact-label">상황 배경</div><p>시판 후 필수 임상을 진행해야 했지만, 식약처 허가변경으로 바뀐 접종 횟수와 실제 투여를 담당하는 국가 기관의 기존 기준이 서로 달랐다. 이 때문에 임상 현장에서 투여를 진행할 수 없는 교착 상태가 발생했다.</p></div>
+      <div class="fact"><div class="fact-label">발생한 상황</div><p>임상을 재개하려면 현장 기관을 설득해 접종 횟수를 변경해야 했지만, 이 일을 어느 부서가 주도할지를 두고 이견이 생겼다.</p><div class="views"><div class="view"><strong>임상운영부서의 시각</strong>임상이 세팅된 이후의 운영·비용·진행을 담당하므로, 허가와 연결된 기관 설득은 품목 담당부서의 역할이라고 보았다.</div><div class="view"><strong>품목 담당부서의 시각</strong>시판 후 허가 유지를 위한 필수 임상이므로, 실질적 운영을 맡은 임상운영부서가 문제 해결을 주도해야 한다고 보았다.</div></div></div>
+      <div class="keywords"><div class="tags"><span class="tag">자기주도성</span><span class="tag">합목적성 커뮤니케이션</span><span class="tag">전체 시각</span></div></div>
+    </div></article>
+
+    <article class="case"><header class="case-head"><p class="case-kicker">CASE 05</p><h2>데이터 미팅</h2></header><div class="case-body">
+      <div class="fact"><div class="fact-label">상황 배경</div><p>협업이 필요한 과제에서 조직 간 정기 데이터 미팅을 진행하고 있었다. 데이터 해석과 다음 행동에 대해 서로 다른 시각이 존재했다.</p></div>
+      <div class="fact"><div class="fact-label">발생한 상황</div><p>논의 과정에서 자신의 의견이 받아들여지지 않는다는 인식과 불만이 이어졌다. 결국 “논의가 제대로 이루어지지 않는다”는 판단 아래 데이터 미팅 자체가 중단되었고, 긴밀하게 소통할 자리가 사라지면서 과제 진행에도 부정적인 영향이 발생했다.</p></div>
+      <div class="keywords"><div class="tags"><span class="tag">합목적성 커뮤니케이션</span><span class="tag">솔직·명료한 소통</span></div></div>
+    </div></article>
+
+    <article class="case"><header class="case-head"><p class="case-kicker">CASE 06</p><h2>공동 PL 운영</h2></header><div class="case-body">
+      <div class="fact"><div class="fact-label">상황 배경</div><p>융합적 접근이 필요한 과제여서 두 본부가 각각 PL을 지정하고 공동 리딩 체제로 운영했다. 두 전문 영역의 시너지를 만들기 위한 구조였다.</p></div>
+      <div class="fact"><div class="fact-label">발생한 상황</div><p>실무 회의에서 두 리더의 의견 불일치가 반복적으로 드러났다. 과제 이슈가 발생해도 전체 문제보다 특정 assay에 국한해 논의했고, 정기 통합 미팅 없이 각 본부의 상위 리더가 자기 조직의 보고만 받았다. 실무 리더들은 소통에 문제가 없다고 보고했지만 논의는 통합된 결론으로 이어지지 않았다.</p></div>
+      <div class="keywords"><div class="tags"><span class="tag">합목적성 커뮤니케이션</span><span class="tag">솔직·명료한 소통</span><span class="tag">전체 시각</span></div></div>
+    </div></article>
+
+    <article class="case"><header class="case-head"><p class="case-kicker">CASE 07</p><h2>R&amp;R 변경과 이관</h2></header><div class="case-body">
+      <div class="fact"><div class="fact-label">상황 배경</div><p>조직 내 R&amp;R(Role &amp; Responsibility)을 재정립하면서 산발적으로 진행되던 A업무의 운영 주체가 신설 A부서로 일원화되었다. 한편 B팀에서는 기존 A업무가 이미 마무리 단계에 들어가 있었다.</p></div>
+      <div class="fact"><div class="fact-label">발생한 상황</div><p>B팀 리더는 앞으로 A부서가 전담한다는 정보를 전달받고, 진행 중이던 마무리 업무를 A부서에 이관했다.</p><div class="views"><div class="view"><strong>B팀의 시각</strong>R&amp;R이 변경되었으므로 관련 소통과 결재도 신설 A부서가 담당해야 한다고 보았다.</div><div class="view"><strong>A부서의 시각</strong>변경은 새로 시작하는 과제부터 적용되는 것으로 이해했다. 히스토리를 모르는 마무리 단계의 업무를 소급해 맡고 결재하는 것은 적절하지 않다고 보았다.</div></div></div>
+      <div class="keywords"><div class="tags"><span class="tag">합목적성 커뮤니케이션</span><span class="tag">솔직·명료한 소통</span></div></div>
+    </div></article>
+
+    <article class="case"><header class="case-head"><p class="case-kicker">CASE 08</p><h2>품질 분석 요청</h2></header><div class="case-body">
+      <div class="fact"><div class="fact-label">상황 배경</div><p>제품 품질 이슈를 해결하기 위한 긴급 최적화가 필요했다. 최적 조건을 판단하려면 여러 후보 시료에 대해 시간 경과에 따른 분석을 수행해야 했다.</p></div>
+      <div class="fact"><div class="fact-label">발생한 상황</div><p>A부서는 후보 시료별 보관 시점에 따른 분석을 B부서에 요청했지만, B부서는 시료 수와 분석 포인트가 많아 모두 수행하기 어렵다고 답했다.</p><div class="views"><div class="view"><strong>A부서의 시각</strong>B부서의 업무량을 고려해 분석 조건을 이미 최소한으로 줄였다. 더 줄이면 최적 조건을 판단할 과학적 근거가 부족해진다고 보았다.</div><div class="view"><strong>B부서의 시각</strong>현재 가용 인력과 시간을 고려하면 요청받은 업무량은 현실적으로 수용하기 어렵다고 보았다.</div></div></div>
+      <div class="keywords"><div class="tags"><span class="tag">합목적성 커뮤니케이션</span><span class="tag">전체 시각</span></div></div>
+    </div></article>
+
+    <article class="case"><header class="case-head"><p class="case-kicker">CASE 09</p><h2>기술 경쟁력 평가</h2></header><div class="case-body">
+      <div class="fact"><div class="fact-label">상황 배경</div><p>개발 부서는 보유 기술을 ‘세계 최고 수준’이라고 평가하고 있었지만, 이를 입증할 객관적인 데이터와 시장 검증은 충분하지 않았다.</p></div>
+      <div class="fact"><div class="fact-label">발생한 상황</div><p>타사가 더 우수한 신기술이나 성과를 발표했을 때 객관적인 비교와 데이터 분석보다 “부정확한 정보다”, “확인할 수 없는 주장이다”라는 반응이 먼저 나왔다. 회사와 관련 이해관계자는 해당 기술의 실제 경쟁력과 외부 정보의 진위를 객관적으로 판단하기 어려웠다.</p></div>
+      <div class="keywords"><div class="tags"><span class="tag">자기 객관화</span><span class="tag">솔직·명료한 소통</span><span class="tag">전체 시각</span></div></div>
+    </div></article>
+
+    <section class="closing"><h2>우리 팀에는 어떤 그라운드룰이 필요한가?</h2><p>사례에서 반복되는 행동과 대화의 패턴을 떠올려보세요. 비슷한 상황에서 우리 팀이 지키기로 합의하면 좋을 구체적인 약속은 무엇인가요?</p></section>
+  </main>
+
+  <footer>GC녹십자 내부 교육용 · 외부 공유 금지</footer>
+  <script>
+    const bar=document.querySelector('.progress');
+    const updateProgress=()=>{const max=document.documentElement.scrollHeight-innerHeight;bar.style.width=`${max>0?scrollY/max*100:0}%`;};
+    addEventListener('scroll',updateProgress,{passive:true});addEventListener('resize',updateProgress);updateProgress();
+  </script>
+</body>
+</html>
